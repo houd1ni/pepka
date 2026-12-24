@@ -415,10 +415,25 @@ var once = (fn) => {
   let done = false, cache;
   return function(...args) {
     if (done) return cache;
+    cache = fn(...args);
     done = true;
-    return cache = fn(...args);
+    return cache;
   };
 };
+var onceWith = curry2((invalidate, fn) => {
+  let done = false, cache;
+  return function(...args) {
+    if (done) {
+      if (invalidate(...args)) {
+        cache = undef;
+        done = false;
+      } else return cache;
+    }
+    cache = fn(...args);
+    done = true;
+    return cache;
+  };
+});
 var reverse = (xs) => xs.toReversed();
 var explore = (caption, level = "log") => tap(
   (v) => console[level](caption, v)
@@ -855,6 +870,7 @@ export {
   nth,
   omit,
   once,
+  onceWith,
   overProp,
   path,
   pathEq,

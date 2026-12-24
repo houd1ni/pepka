@@ -106,10 +106,10 @@ export type T_keys = {
   <T extends AnyObject>(o: T): (keyof T)[]
 }
 
-export type T_values = <T extends AnyObject | readonly any[]>(o: T) =>
+export type T_values = <T extends object = AnyObject>(o: T) =>
   T extends readonly (infer E)[] ? E[] : T[keyof T][]
 
-export type T_toPairs = <T extends AnyObject | readonly any[]>(o: T) =>
+export type T_toPairs = <T extends object = AnyObject>(o: T) =>
   T extends readonly (infer E)[] ? [string, E][] : {[K in keyof T]: [K & string, T[K]]}[keyof T][]
 
 export type T_take = {
@@ -139,6 +139,13 @@ export type T_memoize = {
   (keyGen: (...args: Args) => string): (fn: AnyFunc<any, Args>) => (...args: Args) => any
   <Args extends any[]>
   (keyGen: (...args: Args) => string, fn: AnyFunc<any, Args>): (...args: Args) => any
+}
+
+export type T_onceWith = {
+  <Args extends any[]>
+  (invalidate: (...args: Args) => boolean): <R>(fn: AnyFunc<R, Args>) => (...args: Args) => R
+  <Args extends any[], R>
+  (invalidate: (...args: Args) => boolean, fn: AnyFunc<R, Args>): (...args: Args) => R
 }
 
 export type T_bind = {
@@ -250,7 +257,7 @@ export type T_anyPass = {
 }
 
 export type T_prop = {
-  <K extends string>(key: K): <O extends AnyObject>(o: O) => O[K]
+  <K extends string>(key: K): <O extends AnyObject>(o: O) => K extends keyof O ? O[K] : any
   <O extends AnyObject, K extends keyof O>(key: K, o: O): O[K]
 }
 

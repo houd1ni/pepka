@@ -45,21 +45,22 @@
     "all": "pnpm dev && pnpm prod",
     "watch": "nodemon --watch src --ext ts,js --exec \"pnpm run dev\""
   },
-  "version": "1.16.1",
+  "version": "1.16.5",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.2",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "cross-env": "^10.1.0",
     "esbuild": "^0.28.1",
-    "eslint": "^10.9.1",
+    "eslint": "^10.17.0",
     "jiti": "^2.7.0",
     "nodemon": "^3.1.14",
     "tsx": "^4.23.12",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.68.0",
+    "typescript-eslint": "^8.77.0",
     "uvu": "^0.5.6"
   },
   "packageManager": "pnpm@12.16.1+sha512.091d1dee7927575661b25dab3c2ae31cafc1c54d6b71ed6a6600cf0c1cb10434a447eae14015f1b23e2e6bedeed79df94a932e2164d2832280dce3fb32f656d1",
+
   "sideEffects": false
 }

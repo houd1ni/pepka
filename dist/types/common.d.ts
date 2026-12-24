@@ -28,6 +28,6 @@ export type T_eq = {
     (a: any, b: any): boolean;
 };
 export type T_equals = {
-    (a: any): (b: any) => boolean;
     (a: any, b: any): boolean;
+    (a: any): (b: any) => boolean;
 };

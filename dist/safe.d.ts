@@ -1,5 +1,5 @@
 import { AnyFunc, AnyObject, IndexesOfArray, T_compose } from './types/base.js';
-import type { T_all, T_allPass, T_any, T_anyPass, T_append, T_assoc, T_assocPath, T_bind, T_both, T_callWith, T_concat, T_cond, T_diff, T_filter, T_find, T_findIndex, T_flatTo, T_forEach, T_genBy, T_indexOf, T_intersection, T_join, T_map, T_mapKeys, T_mapObj, T_memoize, T_mergeDeep, T_mergeDeepAdd, T_mergeDeepX, T_mergeShallow, T_nth, T_omit, T_overProp, T_pathEq, T_pathOr, T_pathsEq, T_pick, T_pickBy, T_prepend, T_prop, T_propEq, T_propsEq, T_range, T_reduce, T_replace, T_slice, T_sort, T_split, T_tap, T_test, T_uniqWith, T_zip, T_zipObj, T_zipWith, T_flip, T_take, T_toPairs, T_values } from './types/safe.js';
+import type { T_all, T_allPass, T_any, T_anyPass, T_append, T_assoc, T_assocPath, T_bind, T_both, T_callWith, T_concat, T_cond, T_diff, T_filter, T_find, T_findIndex, T_flatTo, T_flip, T_forEach, T_genBy, T_indexOf, T_intersection, T_join, T_map, T_mapKeys, T_mapObj, T_memoize, T_mergeDeep, T_mergeDeepAdd, T_mergeDeepX, T_mergeShallow, T_nth, T_omit, T_onceWith, T_overProp, T_pathEq, T_pathOr, T_pathsEq, T_pick, T_pickBy, T_prepend, T_prop, T_propEq, T_propsEq, T_range, T_reduce, T_replace, T_slice, T_sort, T_split, T_take, T_tap, T_test, T_toPairs, T_uniqWith, T_values, T_zip, T_zipObj, T_zipWith } from './types/safe.js';
 import { Split } from './types/string.js';
 /** Returns a function that takes N arguments and returns the argN-th one (0-indexed).
  * @param argN Index of the argument to return.
@@ -40,7 +40,6 @@ type FirstChar<T extends string> = T extends `${infer First}${string}` ? Split<T
 type HeadOverload = {
     <T extends string>(s: T): FirstChar<T>;
     <T extends readonly any[]>(s: T): T extends Array<0> ? undefined : T extends readonly [infer U, ...any[]] ? U : T extends (infer Y)[] ? Y : any;
-    <T extends any>(s: T[]): null;
 };
 /** @returns first element of an array or a string. */
 export declare const head: HeadOverload;
@@ -48,7 +47,6 @@ type Tail<T extends string> = T extends `${string}${infer Tail}` ? Tail : T exte
 type TailOverload = {
     <T extends string>(s: T): Tail<T>;
     <T extends readonly any[]>(s: T): T extends Array<0> ? [] : T extends readonly [any, ...infer U] ? U : T;
-    <T extends any>(s: T[]): null;
 };
 /** @returns all elements of an array or a string after first one. */
 export declare const tail: TailOverload;
@@ -56,7 +54,6 @@ type LastChar<T extends string> = T extends `${string}${infer Rest}` ? (Split<T>
 type LastOverload = {
     <T extends string>(s: T): LastChar<T>;
     <T extends readonly any[]>(s: T): T extends Array<0> ? undefined : T extends readonly [...any[], infer U] ? U : T extends (infer Y)[] ? Y : any;
-    <T extends any>(s: T[]): null;
 };
 /** Returns last element of an array, readonly array or a string.
  * @param s Array to extract that element.
@@ -237,6 +234,10 @@ export declare const genBy: T_genBy;
 /** Wraps fn so it only runs once; subsequent calls return the cached result.
  * @param fn Function to wrap. */
 export declare const once: <Func extends AnyFunc>(fn: Func) => (...args: Parameters<Func>) => ReturnType<Func>;
+/** Wraps fn so its result stays cached and is reused between calls.
+ * @param invalidate (...args) => bool, answers true to drop the cached result and call fn again.
+ * @param fn Function to wrap. */
+export declare const onceWith: T_onceWith;
 /** Returns a new array with elements in reverse order (does not mutate).
  * @param xs Array to reverse. */
 export declare const reverse: <T extends any>(xs: T[]) => T[];
@@ -406,7 +407,7 @@ export declare const replace: T_replace;
  * @param cond Predicate function (value, key) => boolean.
  * @param data Array or object to filter. */
 export declare const filter: T_filter;
-/** Saves result of a function with given key and avoids calling it again.
+/** Saves result of a function with given key and avoids calling it again. beware of mem leaks by its cache!
  * @param {(...args: Args) string} keyGen that takes the same args and returns a key for the cache.
  * @param {(...args: Args) any} fn to be cached.
 */

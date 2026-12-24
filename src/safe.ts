@@ -1,21 +1,21 @@
 import { AnyArray, AnyFunc, AnyObject, Cond, IndexesOfArray, Reducer, T_compose } from '../types/base'
 import type {
-    T_all, T_allPass, T_any, T_anyPass, T_append, T_assoc, T_assocPath,
-    T_bind, T_both, T_callWith, T_concat, T_cond, T_diff, T_filter, T_find,
-    T_findIndex, T_flatTo, T_forEach, T_genBy, T_indexOf, T_intersection,
-    T_join, T_map, T_mapKeys, T_mapObj, T_memoize, T_mergeDeep, T_mergeDeepAdd,
-    T_mergeDeepX, T_mergeShallow, T_nth, T_omit, T_overProp, T_pathEq, T_pathOr,
-    T_pathsEq, T_pick, T_pickBy, T_prepend, T_prop, T_propEq, T_propsEq,
-    T_range, T_reduce, T_replace, T_slice, T_sort, T_split, T_tap, T_test,
-    T_uniqWith, T_zip, T_zipObj, T_zipWith, T_flip, T_take, T_toPairs, T_values
+  T_all, T_allPass, T_any, T_anyPass, T_append, T_assoc, T_assocPath,
+  T_bind, T_both, T_callWith, T_concat, T_cond, T_diff, T_filter, T_find,
+  T_findIndex, T_flatTo, T_flip, T_forEach, T_genBy, T_indexOf, T_intersection,
+  T_join, T_map, T_mapKeys, T_mapObj, T_memoize, T_mergeDeep, T_mergeDeepAdd,
+  T_mergeDeepX, T_mergeShallow, T_nth, T_omit, T_onceWith, T_overProp, T_pathEq, T_pathOr,
+  T_pathsEq, T_pick, T_pickBy, T_prepend, T_prop, T_propEq, T_propsEq,
+  T_range, T_reduce, T_replace, T_slice, T_sort, T_split,
+  T_take, T_tap, T_test, T_toPairs, T_uniqWith, T_values, T_zip, T_zipObj, T_zipWith
 } from '../types/safe'
 import { Split } from '../types/string'
 import { always, eq, equals, identity, includes, length, symbol, type } from './common'
 import { __, curry, curry2, curry3 } from './curry'
 import { inf, is_typed_arr, startsWithWith, undef } from './internal'
 import {
-    qappend, qfilter, qfreeze, qfreezeShallow, qmapKeys, qmapObj,
-    qmergeDeep, qmergeDeepAdd, qmergeDeepX, qreduce
+  qappend, qfilter, qfreeze, qfreezeShallow, qmapKeys, qmapObj,
+  qmergeDeep, qmergeDeepAdd, qmergeDeepX, qreduce
 } from './quick'
 import { isArray, isFunc, isNil, isNum, isObj } from './utils'
 const {assign} = Object
@@ -101,7 +101,6 @@ type HeadOverload = {
   <T extends readonly any[]>(s: T): T extends Array<0> ? undefined
     : T extends readonly [infer U, ...any[]] ? U
       : T extends (infer Y)[] ? Y : any
-  <T extends any>(s: T[]): null
 }
 /** @returns first element of an array or a string. */
 export const head = nth(0) as HeadOverload
@@ -111,7 +110,6 @@ type TailOverload = {
   <T extends string>(s: T): Tail<T>
   <T extends readonly any[]>(s: T): T extends Array<0> ? []
     : T extends readonly [any, ...infer U] ? U : T
-  <T extends any>(s: T[]): null
 }
 /** @returns all elements of an array or a string after first one. */
 export const tail = slice(1, inf) as TailOverload
@@ -123,7 +121,6 @@ type LastOverload = {
     ? undefined
     : T extends readonly [...any[], infer U] ? U
       : T extends (infer Y)[] ? Y : any
-  <T extends any>(s: T[]): null
 }
 /** Returns last element of an array, readonly array or a string.
  * @param s Array to extract that element.
@@ -313,10 +310,27 @@ export const once = <Func extends AnyFunc>(fn: Func) => {
   let done = false, cache: ReturnType<Func>
   return function(...args: Parameters<Func>) {
     if(done) return cache
+    cache = fn(...args) as ReturnType<Func>
     done = true
-    return cache = fn(...args) as ReturnType<Func>
+    return cache!
   }
 }
+/** Wraps fn so its result stays cached and is reused between calls.
+ * @param invalidate (...args) => bool, answers true to drop the cached result and call fn again.
+ * @param fn Function to wrap. */
+export const onceWith = curry2(<Func extends AnyFunc>(invalidate: (...args: Parameters<Func>) => boolean, fn: Func) => {
+  let done = false, cache: ReturnType<Func>|undefined
+  return function(...args: Parameters<Func>): ReturnType<Func> {
+    if(done) {
+      if(invalidate(...args)) { cache = undef; done = false }
+      // done means the cache was filled at least once, TS cannot see it through the flag.
+      else return cache as ReturnType<Func>
+    }
+    cache = fn(...args) as ReturnType<Func>
+    done = true
+    return cache!
+  }
+}) as any as T_onceWith
 /** Returns a new array with elements in reverse order (does not mutate).
  * @param xs Array to reverse. */
 export const reverse = <T extends any>(xs: T[]): T[] => xs.toReversed()
@@ -592,7 +606,7 @@ export const filter = curry2(
     ? data.filter(cond)
     : qfilter(cond, {...data})
 ) as any as T_filter
-/** Saves result of a function with given key and avoids calling it again.
+/** Saves result of a function with given key and avoids calling it again. beware of mem leaks by its cache!
  * @param {(...args: Args) string} keyGen that takes the same args and returns a key for the cache.
  * @param {(...args: Args) any} fn to be cached.
 */

@@ -1,7 +1,7 @@
 import type { FirstChar, Tail, LastChar } from './string.js';
 export type HeadOverload = {
     <T extends string>(s: T): FirstChar<T>;
-    <T extends readonly any[]>(s: T): T extends readonly [] ? undefined : T extends readonly [infer U, ...any[]] ? U : T extends (infer Y)[] ? Y | undefined : any;
+    <T extends readonly any[]>(s: T): T extends readonly [] ? undefined : T extends readonly [infer U, ...any[]] ? U : T extends (infer Y)[] ? Y : any;
 };
 export type TailOverload = {
     <T extends string>(s: T): Tail<T>;
@@ -9,6 +9,6 @@ export type TailOverload = {
 };
 export type LastOverload = {
     <T extends string>(s: T): LastChar<T>;
-    <T extends readonly any[]>(s: T): T extends readonly [] ? undefined : T extends readonly [...any[], infer U] ? U : T extends (infer Y)[] ? Y | undefined : any;
+    <T extends readonly any[]>(s: T): T extends readonly [] ? undefined : T extends readonly [...any[], infer U] ? U : T extends (infer Y)[] ? Y : any;
 };
 export type Concat = ((a: string, b: string) => string) | ((a: any[], b: any[]) => any[]);
